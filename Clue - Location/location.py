@@ -47,20 +47,15 @@ class Network:
         nodes = self.get_nodes()
         for i in range(people_amount):
             self.add_people(i, random.choice(nodes))
-    
-    def simulate(self, steps: int):
-        while steps > 0:
-            self.move()
-            steps -= 1
 
     def write(self):
-        with open("traffic.csv", 'w') as file:
+        with open("traffic.csv", 'a') as file:
             lines = []
             for node in self.get_nodes():
                 for people in self.get_people_at(node):
                     lines.append(f"{people};{node.name}\n")
-            lines.append('\n')
             random.shuffle(lines)
+            lines.append('\n')
             file.writelines(lines)
 
     def __str__(self):
@@ -83,15 +78,19 @@ def parse_network(file):
             con = nodes.get(con_name)
             if con == None:
                 con = Node(con_name)
-                nodes[con_name] = Node(con_name)
+                nodes[con_name] = con
             node.add_connection(con)
     return list(nodes.values())
 
 def create_report(path_to_network: str, people_amount: int, steps: int):
     network: Network = read_network(path_to_network)
-    network.simulate(steps)
     network.fill_traffic(people_amount)
-    
+    network.write()
+    while steps > 0:
+        network.move()
+        network.write()
+        steps -= 1
+
 def read_network(path_to_network: str):
     network: Network = Network()
     with open(path_to_network, "r") as file:
@@ -102,7 +101,7 @@ def read_network(path_to_network: str):
 
 
 def print_usage():
-    print("usage: python3 location.py <path/to/network.csv> <people_amount> <steps> <path/to/traffic.csv>")
+    print("usage: python3 location.py <path/to/network.csv> <people_amount> <steps>")
 
 if __name__ == '__main__':
     random.seed(4096)
